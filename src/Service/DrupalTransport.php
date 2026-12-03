@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\vedismm\Service;
 
-use RuntimeException;
 
 final class DrupalTransport
 {
@@ -30,12 +29,10 @@ final class DrupalTransport
             ],
         );
         $status = (int) $response->getStatusCode();
-        if ($status < 200 || $status >= 300) {
-            throw new RuntimeException('vedismm_http_error_' . $status);
-        }
         $decoded = json_decode((string) $response->getBody(), true);
 
         return [
+            'status' => $status,
             'headers' => self::headers($response->getHeaders()),
             'body' => is_array($decoded) ? $decoded : [],
         ];

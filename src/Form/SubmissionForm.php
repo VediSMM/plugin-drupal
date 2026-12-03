@@ -40,6 +40,7 @@ final class SubmissionForm extends FormBase
         $form_state->set('vedismm_entity_type', $entity_type ?? 'node');
         $form_state->set('vedismm_entity_id', $entity_id === null ? '' : (string) $entity_id);
 
+        $form['vedismm_links'] = ['#markup' => '<p><a href="https://vedismm.ru/app/accounts">Connected accounts</a> · <a href="https://vedismm.ru/app/calendar">Calendar</a> · <a href="https://vedismm.ru/app/calendar/import">Import CSV</a></p>'];
         $form['tracking'] = self::trackingElements();
         $form['actions'] = ['#type' => 'actions'];
         $form['actions']['submit'] = [
@@ -70,16 +71,24 @@ final class SubmissionForm extends FormBase
         }
 
         $tracking = $form_state->getValue('tracking', []);
-        $result = $this->submissionService->submit(
-            $this->entityValues($entity, $entityType),
-            ['account_ids' => [], 'group_ids' => [], 'media_ids' => []],
-            [
-                'has_permission' => true,
-                'csrf_valid' => true,
-                'action' => 'draft',
-                'tracking' => is_array($tracking) ? $tracking : [],
-            ],
-        );
+        try {
+            $result = $this->submissionService->submit(
+                $this->entityValues($entity, $entityType),
+                ['account_ids' => [], 'group_ids' => [], 'media_ids' => []],
+                [
+                    'has_permission' => true,
+                    'csrf_valid' => true,
+                    'action' => 'draft',
+                    'tracking' => is_array($tracking) ? $tracking : [],
+                ],
+            );
+        } catch (\RuntimeException $error) {
+            $message = $error->getCode() >= 400 && $error->getCode() <= 599
+                ? $error->getMessage()
+                : 'VediSMM could not send the content. Check the integration settings and try again.';
+            $this->messenger()->addError($message);
+            return;
+        }
         $form_state->set('vedismm_result', $result);
         $this->messenger()->addStatus($this->t('Content sent to VediSMM.'));
     }
