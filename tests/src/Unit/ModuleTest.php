@@ -613,4 +613,11 @@ try {
     drupal_check('malformed draft rejected', $exception->getMessage() === 'vedismm_invalid_draft');
 }
 
+$buttonDraft = $mapper::fromEntity([], [], ['vk_message_button' => '1']);
+$plainDraft = $mapper::fromEntity([], [], ['vk_message_button' => '0']);
+drupal_check('VK community button is opt-in, top-level and independent of link tracking',
+    ($buttonDraft['vk_message_button'] ?? false) === true && !isset($plainDraft['vk_message_button'])
+    && !isset($buttonDraft['options']['tracking']['vk_message_button'])
+    && $buttonDraft['options'] === $plainDraft['options']);
+
 drupal_finish();

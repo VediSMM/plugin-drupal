@@ -18,6 +18,7 @@ final class ContentMapper
             'account_ids' => self::ids($targets['account_ids'] ?? []),
             'group_ids' => self::ids($targets['group_ids'] ?? []),
             'media_ids' => self::ids($targets['media_ids'] ?? []),
+            ...(self::enabled($tracking['vk_message_button'] ?? false) ? ['vk_message_button' => true] : []),
             'options' => [
                 'tracking' => [
                     'shorten_links' => $shortenLinks,
