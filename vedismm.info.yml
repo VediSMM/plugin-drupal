@@ -1,6 +1,11 @@
 name: VediSMM
 type: module
-description: Sends Drupal content to VediSMM as explicit drafts, scheduled posts, or publish jobs.
+description: Create drafts in VediSMM from saved content.
 package: VediSMM
 core_version_requirement: ^11
-version: 1.2.0
+version: 1.3.0
+configure: vedismm.settings
+dependencies:
+  - drupal:node
+'interface translation project': vedismm
+'interface translation server pattern': modules/custom/vedismm/translations/%project.%language.po

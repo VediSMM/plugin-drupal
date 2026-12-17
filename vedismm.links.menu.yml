@@ -1,0 +1,5 @@
+vedismm.settings:
+  title: 'VediSMM'
+  description: 'Configure the API token for creating drafts.'
+  route_name: vedismm.settings
+  parent: system.admin_config_services

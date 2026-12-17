@@ -9,8 +9,10 @@ vedismm.submit:
   path: '/vedismm/submit/{entity_type}/{entity_id}'
   defaults:
     _form: '\Drupal\vedismm\Form\SubmissionForm'
-    _title: 'Send to VediSMM'
+    _title: 'Create draft in VediSMM'
   requirements:
     _permission: 'send content to vedismm'
     entity_type: 'node'
     entity_id: '\d+'
+  options:
+    _admin_route: true

@@ -30,7 +30,10 @@ final class SubmissionService
         $draftKey = Idempotency::forAction($this->installationId, $entityType, $entityId, $revision, 'draft');
         $draft = $this->gateway->post('/posts', ['Idempotency-Key' => $draftKey], ContentMapper::fromEntity($entity, $targets, $tracking));
         $draftData = is_array($draft['body']['data'] ?? null) ? $draft['body']['data'] : [];
-        $postId = (int) ($draftData['id'] ?? 0);
+        $postId = filter_var($draftData['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($postId === false || ($draftData['status'] ?? null) !== 'draft') {
+            throw new RuntimeException('vedismm_invalid_draft');
+        }
         $version = (int) ($draftData['version'] ?? 1);
 
         if ($action === 'publish') {

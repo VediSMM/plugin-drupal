@@ -257,7 +257,7 @@ $trackingElements = method_exists($submissionForm, 'trackingElements')
     ? $submissionForm::trackingElements()
     : [];
 drupal_check('Drupal Form API exposes accessible dependent tracking checkboxes',
-    ($trackingElements['#type'] ?? null) === 'fieldset'
+    ($trackingElements['#type'] ?? null) === 'details'
     && ($trackingElements['#tree'] ?? null) === true
     && ($trackingElements['shorten_links']['#type'] ?? null) === 'checkbox'
     && ($trackingElements['shorten_links']['#default_value'] ?? null) === false
@@ -325,11 +325,17 @@ $entityTypeManager = new class($entity) implements \Drupal\Core\Entity\EntityTyp
 };
 $container = new class($service, $entityTypeManager) implements \Symfony\Component\DependencyInjection\ContainerInterface {
     public function __construct(private readonly object $service, private readonly object $entityTypeManager) {}
+    public function getPath(string $name): string { return 'modules/custom/' . $name; }
+    public function hasPermission(string $permission): bool { return false; }
+    public string $token = 'fixture';
     public function get(string $id): mixed
     {
         return match ($id) {
+            'vedismm.api_token' => $this->token,
             'vedismm.submission' => $this->service,
             'entity_type.manager' => $this->entityTypeManager,
+            'state', 'current_user', 'extension.list.module' => $this,
+
             default => throw new RuntimeException("Unknown test service: {$id}"),
         };
     }
@@ -365,11 +371,16 @@ $settingsConfigFactory = new class($settingsConfig) implements \Drupal\Core\Conf
 };
 $settingsContainer = new class($settingsState, $settingsConfigFactory) implements \Symfony\Component\DependencyInjection\ContainerInterface {
     public function __construct(private readonly object $state, private readonly object $configFactory) {}
+    public function getPath(string $name): string { return 'modules/custom/' . $name; }
+    public function hasPermission(string $permission): bool { return false; }
+    public string $token = 'fixture';
     public function get(string $id): mixed
     {
         return match ($id) {
+            'vedismm.api_token' => $this->token,
             'state' => $this->state,
             'config.factory' => $this->configFactory,
+            'extension.list.module' => $this,
             default => throw new RuntimeException("Unknown test service: {$id}"),
         };
     }
@@ -395,8 +406,8 @@ drupal_check('native settings form keeps the saved token secret and exposes expl
     && !array_key_exists('#default_value', $builtSettingsForm['api_token'] ?? [])
     && ($builtSettingsForm['clear_api_token']['#type'] ?? null) === 'checkbox'
     && ($builtSettingsForm['clear_api_token']['#return_value'] ?? null) === '1'
-    && ($builtSettingsForm['api_base_url']['#type'] ?? null) === 'url'
-    && ($builtSettingsForm['api_base_url']['#default_value'] ?? null) === 'https://old-api.example.test/v1/'
+    && ($builtSettingsForm['advanced']['api_base_url']['#type'] ?? null) === 'url'
+    && ($builtSettingsForm['advanced']['api_base_url']['#default_value'] ?? null) === 'https://old-api.example.test/v1/'
     && ($builtSettingsForm['actions']['submit']['#type'] ?? null) === 'submit'
     && !array_key_exists('token', $builtSettingsForm)
     && !array_key_exists('csrf_token', $builtSettingsForm),
@@ -458,7 +469,7 @@ $builtForm = $routedForm instanceof \Drupal\Core\Form\FormInterface
     ? $routedForm->buildForm([], $formState, 'node', '42')
     : [];
 drupal_check('routed form builds tracking controls and a native submit action',
-    ($builtForm['tracking']['#type'] ?? null) === 'fieldset'
+    ($builtForm['tracking']['#type'] ?? null) === 'details'
     && ($builtForm['actions']['submit']['#type'] ?? null) === 'submit'
     && $formState->get('vedismm_entity_type') === 'node'
     && $formState->get('vedismm_entity_id') === '42',
@@ -484,7 +495,7 @@ drupal_check('native form submission loads the routed entity and reaches the gat
     $routedRequest);
 drupal_check('native Form API submission reports success without a custom CSRF field',
     ($formState->get('vedismm_result')['post_id'] ?? null) === 301
-    && $GLOBALS['drupal_test_messenger']->statuses === ['Content sent to VediSMM.']
+    && str_contains($GLOBALS['drupal_test_messenger']->statuses[0] ?? '', 'Open draft')
     && !array_key_exists('token', $builtForm)
     && !array_key_exists('csrf_token', $builtForm));
 
@@ -586,6 +597,20 @@ foreach ([['has_permission' => false, 'csrf_valid' => true, 'code' => 'vedismm_p
     } catch (RuntimeException $exception) {
         drupal_check($case['code'], $exception->getMessage() === $case['code']);
     }
+}
+
+$container->token = '';
+$disconnected = $submissionForm::create($container);
+$missing = $disconnected->buildForm([], $formState, 'node', '42');
+drupal_check('missing token offers guidance without an action', isset($missing['notice']) && !isset($missing['actions']));
+$disconnected->submitForm($missing, $formState);
+drupal_check('a missing token prevents submission', count($calls) === $callsBeforeDenied);
+$invalid = new $serviceClass(new $gateway('fixture', static fn (): array => ['status' => 201, 'body' => ['data' => []]]));
+try {
+    $invalid->submit(['type' => 'node', 'id' => 42], [], ['has_permission' => true, 'csrf_valid' => true]);
+    drupal_check('malformed draft rejected', false);
+} catch (RuntimeException $exception) {
+    drupal_check('malformed draft rejected', $exception->getMessage() === 'vedismm_invalid_draft');
 }
 
 drupal_finish();

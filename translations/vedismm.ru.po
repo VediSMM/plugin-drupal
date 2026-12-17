@@ -1,68 +1,134 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: VediSMM 1.2.0\n"
+"Project-Id-Version: VediSMM 1.3.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: ru\n"
 
-msgid "Send content to VediSMM"
-msgstr "Отправлять контент в VediSMM"
+msgid "<p><a href=\":url\" target=\"_blank\" rel=\"noopener noreferrer\">Get an API token</a> with posts:write permission. Saving these settings does not contact VediSMM.</p>"
+msgstr "<p><a href=\":url\" target=\"_blank\" rel=\"noopener noreferrer\">Создайте токен API</a> с правом posts:write. При сохранении настроек Drupal не отправляет запросы в ВедиSMM.</p>"
 
-msgid "Send to VediSMM"
-msgstr "Отправить в VediSMM"
+msgid "VediSMM API token"
+msgstr "Токен API ВедиSMM"
 
-msgid "Content sent to VediSMM."
-msgstr "Материал отправлен в VediSMM."
+msgid "A token is saved. Leave this field blank to keep it unchanged."
+msgstr "Токен сохранён. Оставьте поле пустым, чтобы сохранить текущий токен."
+
+msgid "No token saved. Paste the token here to enable drafts."
+msgstr "Токена пока нет. Вставьте его, чтобы создавать черновики."
+
+msgid "Remove the saved API token"
+msgstr "Удалить сохранённый токен"
+
+msgid "Draft creation will be unavailable until you save a new token."
+msgstr "Чтобы снова создавать черновики, понадобится новый токен."
+
+msgid "Advanced settings"
+msgstr "Дополнительные настройки"
+
+msgid "VediSMM API base URL"
+msgstr "Адрес API ВедиSMM"
+
+msgid "Keep the default unless you use a trusted HTTPS endpoint. This address receives your token."
+msgstr "На этот адрес Drupal отправляет токен. Меняйте его только для подключения к доверенному серверу по HTTPS."
+
+msgid "<p>In Content, choose Create draft in VediSMM from the operations menu for a saved item.</p>"
+msgstr "<p>В разделе «Содержимое» откройте меню действий сохранённого материала и выберите «Создать черновик в ВедиSMM».</p>"
+
+msgid "Save configuration"
+msgstr "Сохранить настройки"
+
+msgid "Choose either replacement or removal."
+msgstr "Выберите одно действие. Токен можно заменить или удалить."
+
+msgid "Enter a token for this API address."
+msgstr "Введите токен для этого адреса API."
+
+msgid "Check the token for spaces or missing characters."
+msgstr "Проверьте, что вы скопировали токен целиком и без пробелов."
+
+msgid "Enter a valid HTTPS API address."
+msgstr "Введите корректный адрес API с HTTPS."
+
+msgid "Token removed from Drupal."
+msgstr "Токен удалён из Drupal."
+
+msgid "VediSMM settings saved. The token will be checked when you create a draft."
+msgstr "Настройки ВедиSMM сохранены. Токен будет проверен при создании черновика."
+
+msgid "You are not allowed to send the selected content."
+msgstr "У вас нет права отправлять этот материал."
+
+msgid "Ask a site administrator to connect VediSMM."
+msgstr "Попросите администратора сайта подключить ВедиSMM."
+
+msgid "Add an API token in VediSMM settings"
+msgstr "Добавить токен API в настройках ВедиSMM"
+
+msgid "<p>The draft includes the saved title, text and link for <strong>@title</strong>. Choose networks and publishing time in VediSMM.</p>"
+msgstr "<p>В черновик попадут заголовок, текст и ссылка на сохранённый материал «<strong>@title</strong>». Площадки и время публикации вы выберете в ВедиSMM.</p>"
+
+msgid "Create draft in VediSMM"
+msgstr "Создать черновик в ВедиSMM"
+
+msgid "The selected content type is not supported."
+msgstr "Этот тип материала не поддерживается."
 
 msgid "The selected content could not be loaded."
 msgstr "Не удалось загрузить выбранный материал."
 
-msgid "The selected content type is not supported."
-msgstr "Выбранный тип материала не поддерживается."
+msgid "VediSMM rejected the API token. Ask an administrator to replace it."
+msgstr "ВедиSMM отклонил токен. Попросите администратора заменить его."
 
-msgid "You are not allowed to send the selected content."
-msgstr "У вас нет права отправлять выбранный материал."
+msgid "Check that the API token has posts:write permission."
+msgstr "Проверьте, есть ли у токена API право posts:write."
 
-msgid "VediSMM API token"
-msgstr "API-токен VediSMM"
+msgid "This version was already sent with different settings. Save a new revision first."
+msgstr "Эту версию уже отправили с другими настройками. Сначала сохраните новую редакцию."
 
-msgid "VediSMM API base URL"
-msgstr "Базовый URL API VediSMM"
+msgid "Check the text and link before creating a draft."
+msgstr "Перед созданием черновика проверьте текст и ссылку."
 
-msgid "Use an absolute HTTP or HTTPS URL. The default is the public VediSMM API."
-msgstr "Укажите абсолютный HTTP- или HTTPS-URL. По умолчанию используется публичный API VediSMM."
+msgid "Too many requests. Please try again later."
+msgstr "Слишком много запросов. Попробуйте позже."
 
-msgid "A token is saved. Leave this field blank to keep it unchanged."
-msgstr "Токен сохранён. Оставьте поле пустым, чтобы не изменять его."
+msgid "No confirmation from VediSMM. Check your drafts before trying again."
+msgstr "ВедиSMM не подтвердил создание черновика. Проверьте список черновиков перед повторной отправкой."
 
-msgid "Enter the server-side token used to authenticate VediSMM API requests."
-msgstr "Введите серверный токен для аутентификации запросов к API VediSMM."
+msgid "Draft created in VediSMM. <a href=\":url\" target=\"_blank\" rel=\"noopener noreferrer\">Open draft</a>"
+msgstr "Черновик создан в ВедиSMM. <a href=\":url\" target=\"_blank\" rel=\"noopener noreferrer\">Открыть черновик</a>"
 
-msgid "Remove the saved API token"
-msgstr "Удалить сохранённый API-токен"
-
-msgid "Requests fail closed until a new token is saved."
-msgstr "До сохранения нового токена запросы безопасно отклоняются."
-
-msgid "Save configuration"
-msgstr "Сохранить конфигурацию"
-
-msgid "Enter an absolute HTTP or HTTPS API base URL."
-msgstr "Введите абсолютный HTTP- или HTTPS-URL API."
-
-msgid "The VediSMM configuration has been saved."
-msgstr "Конфигурация VediSMM сохранена."
-
-msgid "Tracking links"
-msgstr "Трекинговые ссылки"
+msgid "Links and UTM tags"
+msgstr "Ссылки и UTM-метки"
 
 msgid "Shorten links"
 msgstr "Сокращать ссылки"
 
-msgid "Create a separate short link automatically for each target network."
-msgstr "Автоматически создавать отдельную короткую ссылку для каждой целевой площадки."
+msgid "Create a separate short link for each network."
+msgstr "Создать отдельную короткую ссылку для каждой площадки."
 
 msgid "Add network source"
 msgstr "Добавлять источник площадки"
 
-msgid "Available only with shortening. If utm_source is absent, add utm_source=<network> and preserve existing utm_term. If utm_source exists, preserve it and replace or add one utm_term=<network>."
-msgstr "Доступно только вместе с сокращением. Если utm_source отсутствует, добавить utm_source=<network> и сохранить существующий utm_term. Если utm_source уже есть, сохранить его и заменить либо добавить один utm_term=<network>."
+msgid "Requires shortening. Add the network to utm_source or, if already set, to utm_term."
+msgstr "Работает при сокращении ссылок. Название площадки попадёт в utm_source, а если метка уже заполнена, то в utm_term."
+
+msgid "VediSMM"
+msgstr "ВедиSMM"
+
+msgid "Create drafts in VediSMM from saved content."
+msgstr "Создавайте черновики в ВедиSMM из сохранённых материалов."
+
+msgid "Configure the API token for creating drafts."
+msgstr "Настройте токен API для создания черновиков."
+
+msgid "Create drafts in VediSMM"
+msgstr "Создавать черновики в ВедиSMM"
+
+msgid "Send the title, text and link of content you can edit."
+msgstr "Отправлять заголовок, текст и ссылку на материалы, доступные для редактирования."
+
+msgid "Administer VediSMM"
+msgstr "Управлять настройками ВедиSMM"
+
+msgid "<a href=\":accounts\">Accounts</a> · <a href=\":calendar\">Calendar</a> · <a href=\":csv\">Import CSV</a>"
+msgstr "<a href=\":accounts\">Аккаунты</a> · <a href=\":calendar\">Календарь</a> · <a href=\":csv\">Импорт CSV</a>"

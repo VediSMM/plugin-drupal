@@ -1,34 +1,25 @@
-# VediSMM for Drupal Guide
+# VediSMM for Drupal
 
-VediSMM for Drupal adds a permission-protected content submission workflow for Drupal 11.
+Version 1.3.0. Create drafts from saved content. Ordinary saves send nothing. Select networks and publishing time in VediSMM.
 
-The module stores the VediSMM token in State API, not exported configuration. The default action creates a VediSMM draft; publish is an explicit action protected by Drupal permission and CSRF checks.
+## Connect
 
-Administrators configure the API URL and token at **Configuration → Web services
-→ VediSMM**. The saved token is never rendered back into the form: leave the
-password field blank to preserve it, or use the separate removal checkbox to
-clear it explicitly. Requests fail closed while no token is saved.
+1. Extract `vedismm-1.3.0.tar.gz` into `modules/custom` under the Drupal 11 web root. Check for `modules/custom/vedismm/vedismm.info.yml` and enable the module under **Extend**.
+2. Under **Configuration → Web services → VediSMM** (`/admin/config/services/vedismm`), save an [API token](https://vedismm.ru/app/api) with `posts:write` permission.
+3. Grant editors **Create drafts in VediSMM** (`send content to vedismm`) and update access to the relevant nodes. For Russian, enable Interface Translation and add Russian. If needed, import `translations/vedismm.ru.po` at `/admin/config/regional/translate/import`.
 
-## Tracking Links
+The token is stored in Drupal State API, outside configuration export. Saving settings makes no API request. The first draft tests the token. Leave the token field blank to keep the saved token, enter a replacement or select **Remove saved token** and save. Revoke unused tokens in your workspace separately.
 
-The submission form uses native Drupal Form API checkboxes for **Shorten
-links** and **Add network source**. Both default to off. Form API disables the
-source control while shortening is off, and the server mapping always forces
-source attribution off in that state. Drupal's native Form API handles CSRF.
-Values are sent only under `options.tracking`; the module neither rewrites
-entity URLs nor stores generated-link state.
+## Create your first draft
 
-VediSMM creates a separate short link for each target network. With source
-attribution enabled, if a non-empty `utm_source` is absent, VediSMM adds
-`utm_source=<network>` and preserves an existing `utm_term`. If `utm_source`
-exists, VediSMM preserves it and replaces every existing `utm_term` (or adds
-one) with exactly one `utm_term=<network>`. Other query parameters, encoded
-values, their order, and the fragment remain unchanged.
+In **Content**, open the operations menu for a saved item and select **Create draft in VediSMM**. Check its title and choose **Create draft in VediSMM** to confirm.
 
-## Calendar readiness and CSV import
+The plugin sends the title, the `body` field as plain text, the content URL and link settings to `https://vedismm.ru/api/v1/posts`. Add media in your workspace. Readers need access to the linked page.
 
-Use the [VediSMM calendar](https://vedismm.ru/app/calendar) to review which scheduled destinations may need attention. Use [CSV import](https://vedismm.ru/app/calendar/import) for full content plans. This integration continues to send individual CMS entries.
+After confirmation, choose **Open draft**. If confirmation is missing, check your drafts before retrying. Ask the administrator to check the token and `posts:write` permission if access is denied.
 
-If VediSMM reports an inactive social account, open [Connected accounts](https://vedismm.ru/app/accounts), confirm the affected destination, and reconnect it if requested. Then recheck the calendar or recover only copies that VediSMM confirmed were skipped. An invalid integration API token or missing API scope is corrected in the CMS configuration, while a temporary social-network outage should be checked again later. The integration does not retry already delivered posts.
+## Links and UTM tags
 
-For a custom batch integration, use the [REST API reference](https://vedismm.ru/docs/api) to preview the calendar import and confirm the validated plan separately.
+Both options default to off. Enable **Shorten links** on the draft form for separate links per network. This enables **Add network source**. An empty or missing `utm_source` receives the network name while `utm_term` is preserved. If `utm_source` is already set, VediSMM keeps it and replaces any existing `utm_term` values with one network name.
+
+[Accounts](https://vedismm.ru/app/accounts) · [Calendar](https://vedismm.ru/app/calendar) · [Import CSV](https://vedismm.ru/app/calendar/import)

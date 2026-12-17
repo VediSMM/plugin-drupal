@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/vedismm-drupal-package.XXXXXX")"
 DIST_DIR="$ROOT/dist"
-TARBALL="$DIST_DIR/vedismm-1.2.0.tar.gz"
+TARBALL="$DIST_DIR/vedismm-1.3.0.tar.gz"
 trap 'rm -rf "$BUILD_DIR"' EXIT
 
 required_files=(
@@ -38,19 +38,24 @@ mkdir -p "$BUILD_DIR/vedismm" "$DIST_DIR"
 rm -f "$TARBALL"
 cp "$ROOT"/vedismm.* "$BUILD_DIR/vedismm/"
 cp "$ROOT/composer.json" "$BUILD_DIR/vedismm/composer.json"
+cp "$ROOT/LICENSE" "$ROOT/README.md" "$ROOT/README.ru.md" "$BUILD_DIR/vedismm/"
+cp -R "$ROOT/docs" "$ROOT/assets" "$BUILD_DIR/vedismm/"
 cp -R "$ROOT/src" "$BUILD_DIR/vedismm/src"
 cp -R "$ROOT/config" "$BUILD_DIR/vedismm/config"
 cp -R "$ROOT/translations" "$BUILD_DIR/vedismm/translations"
 
 (
   cd "$BUILD_DIR"
-  tar -czf "$TARBALL" vedismm
+  COPYFILE_DISABLE=1 tar --exclude="._*" --exclude=".DS_Store" -czf "$TARBALL" vedismm
 )
 
 entries_file="$BUILD_DIR/archive-entries.txt"
 tar -tzf "$TARBALL" > "$entries_file"
 grep -q '^vedismm/vedismm.info.yml$' "$entries_file" || fail "archive misses info.yml"
 grep -q '^vedismm/translations/vedismm.ru.po$' "$entries_file" || fail "archive misses Russian translation"
+for entry in vedismm.module vedismm.links.menu.yml assets/vedi.png docs/{en,ru}/guide.md; do
+  grep -Fxq "vedismm/$entry" "$entries_file" || fail "archive misses $entry"
+done
 if grep -q '^vedismm/tests/' "$entries_file"; then
   fail "archive contains tests"
 fi

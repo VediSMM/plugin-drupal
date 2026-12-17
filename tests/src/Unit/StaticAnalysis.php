@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 $root = dirname(__DIR__, 3);
-$files = [];
+$files = [$root . '/vedismm.module'];
 foreach (['src', 'tests'] as $directory) {
     $path = $root . '/' . $directory;
     if (!is_dir($path)) {
@@ -51,7 +51,7 @@ $contractChecks = [
     'nested tracking request shape' => str_contains($mapper, "'tracking'"),
     'strict Drupal checkbox normalization' => str_contains($mapper, "=== '1'"),
     'Russian tracking translation' => str_contains($translation, 'Сокращать ссылки') && str_contains($translation, 'Добавлять источник площадки'),
-    'Russian native submission status translation' => str_contains($translation, 'msgid "Send to VediSMM"') && str_contains($translation, 'msgid "Content sent to VediSMM."'),
+    'Russian native submission status translation' => str_contains($translation, 'msgid "Create draft in VediSMM"') && str_contains($translation, 'msgid "Draft created in VediSMM.'),
     'English exact UTM docs' => str_contains($englishGuide, 'utm_source') && str_contains($englishGuide, 'utm_term'),
     'Russian exact UTM docs' => str_contains($russianGuide, 'utm_source') && str_contains($russianGuide, 'utm_term'),
     'no plugin URL rewriting' => !str_contains($mapper, 'go.vedismm.ru'),

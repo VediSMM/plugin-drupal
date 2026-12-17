@@ -25,6 +25,7 @@ final class DrupalTransport
                 'headers' => is_array($request['headers'] ?? null) ? $request['headers'] : [],
                 'json' => is_array($request['body'] ?? null) ? $request['body'] : [],
                 'http_errors' => false,
+                'allow_redirects' => false,
                 'timeout' => 15,
             ],
         );

@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.3.0] - 2026-12-17
+
+- Add a configuration menu link and a content operation. Show setup guidance when no token is saved.
+- Localize draft controls and safe feedback, link to confirmed drafts and update installation instructions.
+
 ## [1.2.0] - 2026-12-03
 
 - Link to the VediSMM calendar, CSV import and connected accounts in the CMS documentation.

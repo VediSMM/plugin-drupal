@@ -16,16 +16,21 @@ final class SubmissionForm extends FormBase
     private const SUPPORTED_ENTITY_TYPES = ['node'];
 
     public function __construct(
-        private readonly SubmissionService $submissionService,
+        private readonly ?SubmissionService $submissionService,
         private readonly EntityTypeManagerInterface $entityTypeManager,
+        private readonly string $modulePath,
+        private readonly bool $admin,
     ) {
     }
 
     public static function create(ContainerInterface $container)
     {
         return new static(
-            $container->get('vedismm.submission'),
+            trim((string) $container->get('state')->get('vedismm.api_token', '')) !== ''
+                ? $container->get('vedismm.submission') : null,
             $container->get('entity_type.manager'),
+            $container->get('extension.list.module')->getPath('vedismm'),
+            $container->get('current_user')->hasPermission('administer vedismm'),
         );
     }
 
@@ -40,12 +45,42 @@ final class SubmissionForm extends FormBase
         $form_state->set('vedismm_entity_type', $entity_type ?? 'node');
         $form_state->set('vedismm_entity_id', $entity_id === null ? '' : (string) $entity_id);
 
-        $form['vedismm_links'] = ['#markup' => '<p><a href="https://vedismm.ru/app/accounts">Connected accounts</a> · <a href="https://vedismm.ru/app/calendar">Calendar</a> · <a href="https://vedismm.ru/app/calendar/import">Import CSV</a></p>'];
+        $form['icon'] = Brand::icon($this->modulePath);
+        $entity = $entity_type === 'node' && $entity_id !== null
+            ? $this->entityTypeManager->getStorage('node')->load($entity_id) : null;
+        if (!$entity || !$entity->access('update')) {
+            $form['notice'] = ['#markup' => $this->t('You are not allowed to send the selected content.')];
+            return $form;
+        }
+        if ($this->submissionService === null) {
+            $form['notice'] = ['#markup' => $this->t('Ask a site administrator to connect VediSMM.')];
+            if ($this->admin) {
+                $form['notice'] = [
+                    '#type' => 'link',
+                    '#title' => $this->t('Add an API token in VediSMM settings'),
+                    '#url' => \Drupal\Core\Url::fromRoute('vedismm.settings'),
+                ];
+            }
+            return $form;
+        }
+        $form['summary'] = [
+            '#markup' => $this->t('<p>The draft includes the saved title, text and link for <strong>@title</strong>. Choose networks and publishing time in VediSMM.</p>', [
+                '@title' => $entity->label(),
+            ]),
+        ];
         $form['tracking'] = self::trackingElements();
+        $form['links'] = [
+            '#weight' => 110,
+            '#markup' => $this->t('<a href=":accounts">Accounts</a> · <a href=":calendar">Calendar</a> · <a href=":csv">Import CSV</a>', [
+                ':accounts' => 'https://vedismm.ru/app/accounts',
+                ':calendar' => 'https://vedismm.ru/app/calendar',
+                ':csv' => 'https://vedismm.ru/app/calendar/import',
+            ]),
+        ];
         $form['actions'] = ['#type' => 'actions'];
         $form['actions']['submit'] = [
             '#type' => 'submit',
-            '#value' => $this->t('Send to VediSMM'),
+            '#value' => $this->t('Create draft in VediSMM'),
             '#button_type' => 'primary',
         ];
 
@@ -70,6 +105,11 @@ final class SubmissionForm extends FormBase
             return;
         }
 
+        if ($this->submissionService === null) {
+            $this->messenger()->addError($this->t('Ask a site administrator to connect VediSMM.'));
+            return;
+        }
+
         $tracking = $form_state->getValue('tracking', []);
         try {
             $result = $this->submissionService->submit(
@@ -82,15 +122,21 @@ final class SubmissionForm extends FormBase
                     'tracking' => is_array($tracking) ? $tracking : [],
                 ],
             );
-        } catch (\RuntimeException $error) {
-            $message = $error->getCode() >= 400 && $error->getCode() <= 599
-                ? $error->getMessage()
-                : 'VediSMM could not send the content. Check the integration settings and try again.';
-            $this->messenger()->addError($message);
+        } catch (\Throwable $error) {
+            $this->messenger()->addError(match ($error->getCode()) {
+                401 => $this->t('VediSMM rejected the API token. Ask an administrator to replace it.'),
+                403 => $this->t('Check that the API token has posts:write permission.'),
+                409 => $this->t('This version was already sent with different settings. Save a new revision first.'),
+                422 => $this->t('Check the text and link before creating a draft.'),
+                429 => $this->t('Too many requests. Please try again later.'),
+                default => $this->t('No confirmation from VediSMM. Check your drafts before trying again.'),
+            });
             return;
         }
         $form_state->set('vedismm_result', $result);
-        $this->messenger()->addStatus($this->t('Content sent to VediSMM.'));
+        $this->messenger()->addStatus($this->t('Draft created in VediSMM. <a href=":url" target="_blank" rel="noopener noreferrer">Open draft</a>', [
+            ':url' => 'https://vedismm.ru/app/posts/' . $result['post_id'] . '/edit',
+        ]));
     }
 
     public static function permission(): string
@@ -104,20 +150,20 @@ final class SubmissionForm extends FormBase
         $selector = ':input[name="tracking[shorten_links]"]';
 
         return [
-            '#type' => 'fieldset',
-            '#title' => self::translate('Tracking links'),
+            '#type' => 'details',
+            '#title' => self::translate('Links and UTM tags'),
             '#tree' => true,
             'shorten_links' => [
                 '#type' => 'checkbox',
                 '#title' => self::translate('Shorten links'),
-                '#description' => self::translate('Create a separate short link automatically for each target network.'),
+                '#description' => self::translate('Create a separate short link for each network.'),
                 '#default_value' => false,
                 '#return_value' => 1,
             ],
             'add_source' => [
                 '#type' => 'checkbox',
                 '#title' => self::translate('Add network source'),
-                '#description' => self::translate('Available only with shortening. If utm_source is absent, add utm_source=<network> and preserve existing utm_term. If utm_source exists, preserve it and replace or add one utm_term=<network>.'),
+                '#description' => self::translate('Requires shortening. Add the network to utm_source or, if already set, to utm_term.'),
                 '#default_value' => false,
                 '#return_value' => 1,
                 '#states' => [

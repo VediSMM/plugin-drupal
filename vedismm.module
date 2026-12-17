@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Url;
+
+/**
+ * Implements hook_entity_operation().
+ */
+function vedismm_entity_operation(EntityInterface $entity, CacheableMetadata $cacheability): array
+{
+    if ($entity->getEntityTypeId() !== 'node') {
+        return [];
+    }
+    $cacheability->addCacheContexts(['user.permissions']);
+    $access = $entity->access('update', null, true);
+    $cacheability->addCacheableDependency($access);
+    if (!$access->isAllowed() || !\Drupal::currentUser()->hasPermission('send content to vedismm')) {
+        return [];
+    }
+    return [
+        'vedismm' => [
+            'title' => t('Create draft in VediSMM'),
+            'url' => Url::fromRoute('vedismm.submit', ['entity_type' => 'node', 'entity_id' => $entity->id()]),
+            'weight' => 20,
+        ],
+    ];
+}

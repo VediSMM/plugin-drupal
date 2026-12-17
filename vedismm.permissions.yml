@@ -1,6 +1,7 @@
 send content to vedismm:
-  title: 'Send content to VediSMM'
-  description: 'Create VediSMM drafts, schedules, or publish jobs from Drupal content.'
+  title: 'Create drafts in VediSMM'
+  description: 'Send the title, text and link of content you can edit.'
 administer vedismm:
   title: 'Administer VediSMM'
-  description: 'Configure the server-side VediSMM API token.'
+  description: 'Configure the API token for creating drafts.'
+  restrict access: true

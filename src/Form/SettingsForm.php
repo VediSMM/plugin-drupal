@@ -17,6 +17,7 @@ final class SettingsForm extends FormBase
     public function __construct(
         private readonly ?StateInterface $state = null,
         private readonly ?ConfigFactoryInterface $settingsConfigFactory = null,
+        private readonly string $modulePath = 'modules/custom/vedismm',
     ) {
     }
 
@@ -25,6 +26,7 @@ final class SettingsForm extends FormBase
         return new static(
             $container->get('state'),
             $container->get('config.factory'),
+            $container->get('extension.list.module')->getPath('vedismm'),
         );
     }
 
@@ -42,29 +44,44 @@ final class SettingsForm extends FormBase
             : null;
         $hasToken = trim((string) $this->state?->get('vedismm.api_token', '')) !== '';
 
-        $form['api_base_url'] = [
-            '#type' => 'url',
-            '#title' => $this->t('VediSMM API base URL'),
-            '#default_value' => is_string($configuredBaseUrl) && $configuredBaseUrl !== ''
-                ? $configuredBaseUrl
-                : self::DEFAULT_API_BASE_URL,
-            '#required' => true,
-            '#description' => $this->t('Use an absolute HTTP or HTTPS URL. The default is the public VediSMM API.'),
+        $form['icon'] = Brand::icon($this->modulePath);
+        $form['help'] = [
+            '#markup' => $this->t('<p><a href=":url" target="_blank" rel="noopener noreferrer">Get an API token</a> with posts:write permission. Saving these settings does not contact VediSMM.</p>', [
+                ':url' => 'https://vedismm.ru/app/api',
+            ]),
         ];
         $form['api_token'] = [
             '#type' => 'password',
             '#title' => $this->t('VediSMM API token'),
             '#description' => $hasToken
                 ? $this->t('A token is saved. Leave this field blank to keep it unchanged.')
-                : $this->t('Enter the server-side token used to authenticate VediSMM API requests.'),
+                : $this->t('No token saved. Paste the token here to enable drafts.'),
             '#attributes' => ['autocomplete' => 'new-password'],
         ];
         $form['clear_api_token'] = [
             '#type' => 'checkbox',
             '#title' => $this->t('Remove the saved API token'),
+            '#access' => $hasToken,
             '#default_value' => false,
             '#return_value' => '1',
-            '#description' => $this->t('Requests fail closed until a new token is saved.'),
+            '#description' => $this->t('Draft creation will be unavailable until you save a new token.'),
+        ];
+        $form['advanced'] = [
+            '#type' => 'details',
+            '#title' => $this->t('Advanced settings'),
+            '#open' => $configuredBaseUrl !== self::DEFAULT_API_BASE_URL,
+        ];
+        $form['advanced']['api_base_url'] = [
+            '#type' => 'url',
+            '#title' => $this->t('VediSMM API base URL'),
+            '#default_value' => is_string($configuredBaseUrl) && $configuredBaseUrl !== ''
+                ? $configuredBaseUrl
+                : self::DEFAULT_API_BASE_URL,
+            '#required' => true,
+            '#description' => $this->t('Keep the default unless you use a trusted HTTPS endpoint. This address receives your token.'),
+        ];
+        $form['instructions'] = [
+            '#markup' => $this->t('<p>In Content, choose Create draft in VediSMM from the operations menu for a saved item.</p>'),
         ];
         $form['actions'] = ['#type' => 'actions'];
         $form['actions']['submit'] = [
@@ -80,10 +97,22 @@ final class SettingsForm extends FormBase
     public function validateForm(array &$form, FormStateInterface $form_state): void
     {
         parent::validateForm($form, $form_state);
-        if (self::normalizeBaseUrl((string) $form_state->getValue('api_base_url', '')) === null) {
+        $token = trim((string) $form_state->getValue('api_token', ''));
+        $existing = trim((string) $this->state?->get('vedismm.api_token', ''));
+        $clear = self::enabled($form_state->getValue('clear_api_token'));
+        $base = self::normalizeBaseUrl((string) $form_state->getValue('api_base_url', ''));
+        $oldBase = rtrim((string) $this->settingsConfigFactory?->get('vedismm.settings')->get('api_base_url'), '/');
+        if ($clear && $token !== '') {
+            $form_state->setErrorByName('api_token', $this->t('Choose either replacement or removal.'));
+        } elseif (!$clear && $token === '' && ($existing === '' || $base !== $oldBase)) {
+            $form_state->setErrorByName('api_token', $this->t('Enter a token for this API address.'));
+        } elseif ($token !== '' && !preg_match('/^[!-~]{1,1024}$/D', $token)) {
+            $form_state->setErrorByName('api_token', $this->t('Check the token for spaces or missing characters.'));
+        }
+        if ($base === null) {
             $form_state->setErrorByName(
                 'api_base_url',
-                $this->t('Enter an absolute HTTP or HTTPS API base URL.'),
+                $this->t('Enter a valid HTTPS API address.'),
             );
         }
     }
@@ -118,7 +147,9 @@ final class SettingsForm extends FormBase
                 ->save();
         }
 
-        $this->messenger()->addStatus($this->t('The VediSMM configuration has been saved.'));
+        $this->messenger()->addStatus($removeToken
+            ? $this->t('Token removed from Drupal.')
+            : $this->t('VediSMM settings saved. The token will be checked when you create a draft.'));
     }
 
     public static function saveToken(string $submitted, ?string $existing, bool $remove = false): ?string
@@ -151,7 +182,7 @@ final class SettingsForm extends FormBase
         $scheme = strtolower((string) parse_url($value, PHP_URL_SCHEME));
         $host = (string) parse_url($value, PHP_URL_HOST);
         if (
-            !in_array($scheme, ['http', 'https'], true)
+            $scheme !== 'https'
             || $host === ''
             || parse_url($value, PHP_URL_USER) !== null
             || parse_url($value, PHP_URL_PASS) !== null
