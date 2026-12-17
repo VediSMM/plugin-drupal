@@ -27,8 +27,10 @@ final class SubmissionService
         $revision = (int) ($entity['revision'] ?? 1);
         $action = (string) ($context['action'] ?? 'draft');
         $tracking = is_array($context['tracking'] ?? null) ? $context['tracking'] : [];
-        $draftKey = Idempotency::forAction($this->installationId, $entityType, $entityId, $revision, 'draft');
-        $draft = $this->gateway->post('/posts', ['Idempotency-Key' => $draftKey], ContentMapper::fromEntity($entity, $targets, $tracking));
+        $input = ContentMapper::fromEntity($entity, $targets, $tracking);
+        $draftKey = Idempotency::forAction($this->installationId, $entityType, $entityId, $revision, 'draft')
+            . (!empty($input['vk_message_button']) ? ':vk-message' : '');
+        $draft = $this->gateway->post('/posts', ['Idempotency-Key' => $draftKey], $input);
         $draftData = is_array($draft['body']['data'] ?? null) ? $draft['body']['data'] : [];
         $postId = filter_var($draftData['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         if ($postId === false || ($draftData['status'] ?? null) !== 'draft') {

@@ -68,6 +68,12 @@ final class SubmissionForm extends FormBase
                 '@title' => $entity->label(),
             ]),
         ];
+        $form['vk_message_button'] = [
+            '#type' => 'checkbox',
+            '#title' => self::translate('VK “Message community” button'),
+            '#description' => self::translate('Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM.'),
+            '#default_value' => false,
+        ];
         $form['tracking'] = self::trackingElements();
         $form['links'] = [
             '#weight' => 110,
@@ -119,7 +125,7 @@ final class SubmissionForm extends FormBase
                     'has_permission' => true,
                     'csrf_valid' => true,
                     'action' => 'draft',
-                    'tracking' => is_array($tracking) ? $tracking : [],
+                    'tracking' => ['vk_message_button' => $form_state->getValue('vk_message_button', 0)] + (is_array($tracking) ? $tracking : []),
                 ],
             );
         } catch (\Throwable $error) {
