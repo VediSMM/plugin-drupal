@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: VediSMM 1.4.0\n"
+"Project-Id-Version: VediSMM 1.4.1\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: ru\n"
 
