@@ -1,10 +1,10 @@
 # VediSMM for Drupal
 
-Version 1.4.0. Create drafts from saved content. Ordinary saves send nothing. Select networks and publishing time in VediSMM.
+Version 1.4.1. Create drafts from saved content. Ordinary saves send nothing. Select networks and publishing time in VediSMM.
 
 ## Connect
 
-1. Extract `vedismm-1.4.0.tar.gz` into `modules/custom` under the Drupal 11 web root. Check for `modules/custom/vedismm/vedismm.info.yml` and enable the module under **Extend**.
+1. Extract `vedismm-1.4.1.tar.gz` into `modules/custom` under the Drupal 11 web root. Check for `modules/custom/vedismm/vedismm.info.yml` and enable the module under **Extend**.
 2. Under **Configuration → Web services → VediSMM** (`/admin/config/services/vedismm`), save an [API token](https://vedismm.ru/app/api) with `posts:write` permission.
 3. Grant editors **Create drafts in VediSMM** (`send content to vedismm`) and update access to the relevant nodes. For Russian, enable Interface Translation and add Russian. If needed, import `translations/vedismm.ru.po` at `/admin/config/regional/translate/import`.
 
@@ -15,3 +15,7 @@ In **Content**, open the operations menu for a saved item and select **Create dr
 ## VK “Message community” button
 
 Opt in when creating a draft. Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM. The button opens the chat of the publishing community. The top-level `vk_message_button` flag is off by default and independent of link tracking. Check the VK preview before publishing.
+
+## Request limits
+
+Authenticated requests send `plugin-drupal` in `X-VediSMM-Client`. API, MCP, SDK and plugin requests share a per-user quota. On HTTP 429, wait for the number of seconds in `Retry-After`. Check usage in the [dashboard](https://vedismm.ru/app/api).

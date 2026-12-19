@@ -238,6 +238,7 @@ $result = $service->submit(['id' => 42, 'type' => 'node', 'revision' => 7, 'titl
 ]);
 drupal_check('submission checks permission, CSRF, versioned publish and audit',
     $result['job_id'] === 401
+    && $calls[0]['headers']['X-VediSMM-Client'] === 'plugin-drupal'
     && $calls[0]['headers']['Idempotency-Key'] === 'cms:install-abc:node:42:7:draft'
     && $calls[1]['headers']['Idempotency-Key'] === 'cms:install-abc:node:42:7:publish'
     && $calls[1]['body'] === ['version' => 1]
