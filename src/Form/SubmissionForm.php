@@ -68,6 +68,12 @@ final class SubmissionForm extends FormBase
                 '@title' => $entity->label(),
             ]),
         ];
+        $form['audience'] = [
+            '#type' => 'link',
+            '#title' => self::translate('View audience report'),
+            '#url' => \Drupal\Core\Url::fromUri('https://vedismm.ru/app/audience'),
+            '#attributes' => ['target' => '_blank', 'rel' => 'noopener noreferrer'],
+        ];
         $form['vk_message_button'] = [
             '#type' => 'checkbox',
             '#title' => self::translate('VK “Message community” button'),
