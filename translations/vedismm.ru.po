@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: VediSMM 1.4.1\n"
+"Project-Id-Version: VediSMM 1.5.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: ru\n"
 
@@ -138,3 +138,6 @@ msgstr "Кнопка ВК «Написать сообществу»"
 
 msgid "Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM."
 msgstr "В черновике ВедиSMM выберите сообщество, подключённое через VK ID, включите сообщения в ВК и добавьте от 1 до 10 фото."
+
+msgid "View audience report"
+msgstr "Открыть отчёт об аудитории"

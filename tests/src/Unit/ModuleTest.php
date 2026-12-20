@@ -2,6 +2,22 @@
 
 declare(strict_types=1);
 
+if (!class_exists('Drupal\\Core\\Url')) {
+    eval(<<<'PHP'
+namespace Drupal\Core;
+final class Url
+{
+    public static function fromUri(string $uri): self
+    {
+        if ($uri !== 'https://vedismm.ru/app/audience') {
+            throw new \RuntimeException('Incorrect audience link.');
+        }
+        return new self();
+    }
+}
+PHP);
+}
+
 if (!interface_exists('Symfony\\Component\\DependencyInjection\\ContainerInterface')) {
     eval(<<<'PHP'
 namespace Symfony\Component\DependencyInjection;
