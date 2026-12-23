@@ -1,0 +1,95 @@
+{
+  "createPostDraft": {
+    "authenticated": true,
+    "capabilities": [
+      "authenticated",
+      "etag_response",
+      "idempotency_key",
+      "service_unavailable"
+    ],
+    "method": "post",
+    "operation_id": "createPostDraft",
+    "path": "/posts",
+    "request_content_types": [
+      "application/json"
+    ],
+    "response_statuses": [
+      "201",
+      "400",
+      "401",
+      "403",
+      "409",
+      "413",
+      "415",
+      "422",
+      "429",
+      "500",
+      "503"
+    ],
+    "schema_sha256": "0b07c6d52285a36fc95968cc2f23fbea726987e1e60c0d10583eb3729d5ffb82",
+    "scopes": [
+      "posts:write"
+    ],
+    "tag": "Posts"
+  },
+  "getAnalyticsAudienceReport": {
+    "authenticated": true,
+    "capabilities": [
+      "authenticated",
+      "service_unavailable"
+    ],
+    "method": "get",
+    "operation_id": "getAnalyticsAudienceReport",
+    "path": "/analytics/audience-report",
+    "request_content_types": [],
+    "response_statuses": [
+      "200",
+      "401",
+      "403",
+      "422",
+      "429",
+      "500",
+      "503"
+    ],
+    "schema_sha256": "348117b18bc9f727a768cc96d0b80f001ece99513428a28aa54e195fd61412c8",
+    "scopes": [
+      "analytics:read"
+    ],
+    "tag": "Analytics"
+  },
+  "publishPost": {
+    "authenticated": true,
+    "capabilities": [
+      "async_job",
+      "authenticated",
+      "idempotency_key",
+      "service_unavailable"
+    ],
+    "method": "post",
+    "operation_id": "publishPost",
+    "path": "/posts/{id}/publish",
+    "request_content_types": [
+      "application/json"
+    ],
+    "response_statuses": [
+      "202",
+      "400",
+      "401",
+      "403",
+      "404",
+      "409",
+      "412",
+      "413",
+      "415",
+      "422",
+      "429",
+      "500",
+      "503"
+    ],
+    "schema_sha256": "9e4ad2cb64c7d05c29a9a88b2ee505591fa7d32414fe4970d9d376848e8819c1",
+    "scopes": [
+      "posts:publish"
+    ],
+    "tag": "Publication jobs"
+  }
+}

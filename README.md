@@ -1,10 +1,10 @@
 # VediSMM for Drupal
 
-Version 1.5.0. Create drafts from saved content. Ordinary saves send nothing. Select networks and publishing time in VediSMM.
+Version 1.5.1. Create drafts from saved content. Ordinary saves send nothing. Select networks and publishing time in VediSMM.
 
 ## Connect
 
-1. Extract `vedismm-1.5.0.tar.gz` into `modules/custom` under the Drupal 11 web root. Check for `modules/custom/vedismm/vedismm.info.yml` and enable the module under **Extend**.
+1. Extract `vedismm-1.5.1.tar.gz` into `modules/custom` under the Drupal 11 web root. Check for `modules/custom/vedismm/vedismm.info.yml` and enable the module under **Extend**.
 2. Under **Configuration → Web services → VediSMM** (`/admin/config/services/vedismm`), save an [API token](https://vedismm.ru/app/api) with `posts:write` permission.
 3. Grant editors **Create drafts in VediSMM** (`send content to vedismm`) and update access to the relevant nodes. For Russian, enable Interface Translation and add Russian. If needed, import `translations/vedismm.ru.po` at `/admin/config/regional/translate/import`.
 
