@@ -246,6 +246,40 @@ $transport = static function (array $request) use (&$calls): array {
     throw new RuntimeException('unexpected path');
 };
 $service = new $serviceClass(new $gateway('secret-token', $transport), 'install-abc');
+// A restricted token must send exactly one connection ID. No silent retargeting.
+$scopedDraft = static fn (array $targets) => $service->submit(['id'=>42, 'product_id'=>42, 'uid'=>42, 'title'=>'Title', 'name'=>'Title'], $targets, ['has_permission'=>true, 'csrf_valid'=>true] + ['action'=>'draft']);
+putenv('VEDISMM_VK_ACCOUNT_ID=42');
+try {
+    $scopedDraft([]);
+    $scopedDraft([]);
+    putenv('VEDISMM_VK_ACCOUNT_ID=43');
+    $scopedDraft([]);
+    if ($calls[0]['body']['account_ids'] !== [42] || $calls[2]['body']['account_ids'] !== [43]
+        || $calls[0]['headers']['Idempotency-Key'] !== $calls[1]['headers']['Idempotency-Key']
+        || $calls[0]['headers']['Idempotency-Key'] === $calls[2]['headers']['Idempotency-Key']) {
+        throw new LogicException('Invalid community draft or replay key');
+    }
+    foreach ([['account_ids'=>[42]], ['group_ids'=>[7]], []] as $selection) {
+        if (!$selection) {
+            putenv('VEDISMM_VK_ACCOUNT_ID=42x');
+        }
+        try {
+            $scopedDraft($selection);
+            throw new LogicException('Unsafe community selection accepted');
+        } catch (RuntimeException $e) {
+            if ($e->getMessage() !== 'community_token_restricted') {
+                throw $e;
+            }
+        }
+    }
+    if (count($calls) !== 3) {
+        throw new LogicException('Invalid selection reached the API');
+    }
+} finally {
+    putenv('VEDISMM_VK_ACCOUNT_ID');
+    $calls = [];
+}
+
 $result = $service->submit(['id' => 42, 'type' => 'node', 'revision' => 7, 'title' => 'Title', 'body' => '<p>Body</p>', 'url' => 'https://example.test/node/42'], ['account_ids' => ['101'], 'group_ids' => [], 'media_ids' => []], [
     'has_permission' => true,
     'csrf_valid' => true,

@@ -27,8 +27,22 @@ final class SubmissionService
         $revision = (int) ($entity['revision'] ?? 1);
         $action = (string) ($context['action'] ?? 'draft');
         $tracking = is_array($context['tracking'] ?? null) ? $context['tracking'] : [];
+        // Only a draft may acquire a destination without an explicit selection.
+        $account = getenv('VEDISMM_VK_ACCOUNT_ID');
+        $accountKey = '';
+        if ($account !== false && $account !== '') {
+            $ids = $targets['account_ids'] ?? [];
+            if (!preg_match('/^[1-9][0-9]{0,9}$/D', $account) || (string) (int) $account !== $account || (int) $account > 4294967295
+                || !empty($targets['group_ids'])
+                || ($ids !== [(int) $account] && $ids !== [$account]
+                    && ($ids !== [] || ($context['action'] ?? 'draft') !== 'draft'))) {
+                throw new RuntimeException('community_token_restricted', 403);
+            }
+            $targets['account_ids'] = [(int) $account];
+            $accountKey = ':vk-' . $account;
+        }
         $input = ContentMapper::fromEntity($entity, $targets, $tracking);
-        $draftKey = Idempotency::forAction($this->installationId, $entityType, $entityId, $revision, 'draft')
+        $draftKey = Idempotency::forAction($this->installationId, $entityType, $entityId, $revision, 'draft') . $accountKey
             . (!empty($input['vk_message_button']) ? ':vk-message' : '');
         $draft = $this->gateway->post('/posts', ['Idempotency-Key' => $draftKey], $input);
         $draftData = is_array($draft['body']['data'] ?? null) ? $draft['body']['data'] : [];
@@ -39,7 +53,7 @@ final class SubmissionService
         $version = (int) ($draftData['version'] ?? 1);
 
         if ($action === 'publish') {
-            $publishKey = Idempotency::forAction($this->installationId, $entityType, $entityId, $revision, 'publish');
+            $publishKey = Idempotency::forAction($this->installationId, $entityType, $entityId, $revision, 'publish') . $accountKey;
             $response = $this->gateway->post("/posts/{$postId}/publish", ['Idempotency-Key' => $publishKey], ['version' => $version]);
             $data = is_array($response['body']['data'] ?? null) ? $response['body']['data'] : [];
             return $this->result($entityType, $entityId, $revision, $action, $response, $postId, (int) ($data['id'] ?? 0));
