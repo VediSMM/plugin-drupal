@@ -1,10 +1,10 @@
 # VediSMM for Drupal
 
-Version 1.6.0. Create drafts from saved content. Ordinary saves send nothing. Select networks and publishing time in VediSMM.
+Version 1.7.0. Create drafts from saved content. Ordinary saves send nothing. Select networks and publishing time in VediSMM.
 
 ## Connect
 
-1. Extract `vedismm-1.6.0.tar.gz` into `modules/custom` under the Drupal 11 web root. Check for `modules/custom/vedismm/vedismm.info.yml` and enable the module under **Extend**.
+1. Extract `vedismm-1.7.0.tar.gz` into `modules/custom` under the Drupal 11 web root. Check for `modules/custom/vedismm/vedismm.info.yml` and enable the module under **Extend**.
 2. Under **Configuration → Web services → VediSMM** (`/admin/config/services/vedismm`), save an [API token](https://vedismm.ru/app/api) with `posts:write` permission.
 3. Grant editors **Create drafts in VediSMM** (`send content to vedismm`) and update access to the relevant nodes. For Russian, enable Interface Translation and add Russian. If needed, import `translations/vedismm.ru.po` at `/admin/config/regional/translate/import`.
 
@@ -48,4 +48,8 @@ Create a draft and check its destination in VediSMM. This setting fills an empty
 All integration sessions and tokens in a workspace share 120 requests per minute and 3000 per hour. On HTTP 429, wait for `Retry-After`. [Access rules and examples](https://vedismm.ru/docs/api#vk-community-token)
 
 For Threads, check the individual destination in VediSMM. If sign-in has expired, reconnect through OAuth. Verify uncertain delivery in the profile before retrying.
+
+## RSS and Atom
+
+Open RSS setup in the plugin and sign in as the workspace owner. Verify the public HTTPS feed URL, destinations and examples. Start in draft mode. Disable automatic plugin submissions for the same content to prevent duplicates. Manage feeds at https://vedismm.ru/app/rss.
 <!-- vedismm:end -->

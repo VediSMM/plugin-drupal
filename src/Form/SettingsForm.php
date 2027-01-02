@@ -35,6 +35,31 @@ final class SettingsForm extends FormBase
         return 'vedismm_settings';
     }
 
+    private function rssLink(): string
+    {
+        $url = 'https://vedismm.ru/app/rss?edit=1';
+        $view = $this->settingsConfigFactory?->get('views.view.frontpage');
+        if (!$view?->get('status') || $view->get('display.feed_1.display_plugin') !== 'feed'
+            || $view->get('display.feed_1.display_options.path') !== 'rss.xml') {
+            return $url;
+        }
+
+        try {
+            $route = \Drupal\Core\Url::fromRoute('view.frontpage.feed_1')->setAbsolute();
+            if ($route->access(new \Drupal\Core\Session\AnonymousUserSession())) {
+                $feed = $route->toString();
+                if (preg_match('~^https://(?:[a-z0-9-]+\.)+[a-z]{2,63}/rss\.xml$~iD', $feed)
+                    && filter_var($feed, FILTER_VALIDATE_URL)) {
+                    $url .= '&feed=' . rawurlencode($feed);
+                }
+            }
+        } catch (\Symfony\Component\Routing\Exception\RouteNotFoundException) {
+            // A disabled display may still have configuration but no public route.
+        }
+
+        return $url;
+    }
+
     /** @param array<string,mixed> $form @return array<string,mixed> */
     public function buildForm(array $form, FormStateInterface $form_state): array
     {
@@ -48,6 +73,11 @@ final class SettingsForm extends FormBase
         $form['help'] = [
             '#markup' => $this->t('<p><a href=":url" target="_blank" rel="noopener noreferrer">Get an API token</a> with posts:write permission. Saving these settings does not contact VediSMM.</p>', [
                 ':url' => 'https://vedismm.ru/app/api',
+            ]),
+        ];
+        $form['rss'] = [
+            '#markup' => $this->t('<p><a href=":url" target="_blank" rel="noopener noreferrer">Connect an RSS feed</a> In Drupal Views, check the public feed path, often /rss.xml. To avoid duplicates, do not send the same posts through the plugin.</p>', [
+                ':url' => $this->rssLink(),
             ]),
         ];
         $form['api_token'] = [

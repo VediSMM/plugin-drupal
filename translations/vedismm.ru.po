@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: VediSMM 1.6.0\n"
+"Project-Id-Version: VediSMM 1.7.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: ru\n"
 
@@ -141,3 +141,6 @@ msgstr "В черновике ВедиSMM выберите сообщество,
 
 msgid "View audience report"
 msgstr "Открыть отчёт об аудитории"
+
+msgid "<p><a href=\":url\" target=\"_blank\" rel=\"noopener noreferrer\">Connect an RSS feed</a> In Drupal Views, check the public feed path, often /rss.xml. To avoid duplicates, do not send the same posts through the plugin.</p>"
+msgstr "<p><a href=\":url\" target=\"_blank\" rel=\"noopener noreferrer\">Подключить RSS</a> В разделе «Представления» Drupal проверьте путь публичной ленты, обычно /rss.xml. Чтобы избежать дублей, не отправляйте те же публикации через плагин.</p>"
